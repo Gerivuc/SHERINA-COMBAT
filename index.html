@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>SHERINA COMBAT V2</title><style>body{font-family:Arial;text-align:center;margin:0}canvas{border:2px solid #0b3d91}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:900px;margin:auto}button{padding:8px;margin:4px}</style></head><body><div id='ui'></div><canvas id='game' width='1000' height='500' style='display:none'></canvas><script>
+const N=['Tóth Laci','Németh Gabi','Izsó Szilvi','Stefani Balázs','Soós István','Boros Timi','Szilágyi Barnabás','Barabás Balázs','Reiter Klári','Radnai Dóri','Doszpod Gergő','Schneider Kati','Deák Gréti','Kálmán Juli','Szász Dani','Varga F. Zoli'];
+const F=['Izsó Szilvi','Boros Timi','Reiter Klári','Radnai Dóri','Schneider Kati','Deák Gréti','Kálmán Juli'];
+const ui=document.getElementById('ui'),cv=document.getElementById('game'),ctx=cv.getContext('2d');
+let playerName,cpuName,player,cpu; let msg='';
+const Match={round:1,pWins:0,cWins:0,reset(){this.round=1;this.pWins=0;this.cWins=0;}};
+let roundActive=false;
+function home(){Match.reset();ui.innerHTML='<h1>SHERINA COMBAT V2</h1><p>BEST OF 3</p><button onclick="pickPlayer()">START</button>';cv.style.display='none';}
+function pickPlayer(){ui.innerHTML='<div class=grid>'+N.map(n=>`<button onclick="selP(\'${n}\')">${n}</button>`).join('')+'</div>';}
+function selP(n){playerName=n;ui.innerHTML='<div class=grid>'+N.filter(x=>x!==n).map(c=>`<button onclick="selC(\'${c}\')">${c}</button>`).join('')+'</div>';}
+function selC(n){cpuName=n;startRound();}
+function makeF(x,n){return{x,y:340,hp:100,name:n,f:F.includes(n),block:false,crouch:false,vy:0};}
+function startRound(){player=makeF(150,playerName);cpu=makeF(780,cpuName);roundActive=true;msg=(Match.round===3)?'FINAL ROUND':'ROUND '+Match.round;ui.innerHTML='';cv.style.display='block';setTimeout(()=>msg='',1200);}
+function finishRound(w){if(!roundActive)return; roundActive=false; if(w==='p')Match.pWins++; else Match.cWins++; if(Match.pWins>=2||Match.cWins>=2){ui.innerHTML=`<h1>MATCH WINNER</h1><h2>${Match.pWins>=2?playerName:cpuName}</h2><p>${Match.pWins}-${Match.cWins}</p><button onclick='home()'>HOME</button>`;cv.style.display='none';return;} if(Match.pWins===1&&Match.cWins===1) Match.round=3; else Match.round++; setTimeout(startRound,1200);}
+addEventListener('keydown',e=>{if(e.repeat||!roundActive)return; if(e.code==='ArrowLeft')player.x=Math.max(0,player.x-25); if(e.code==='ArrowRight')player.x=Math.min(930,player.x+25); if(e.code==='Space')hit(player,cpu); if(e.code==='Tab'){e.preventDefault(); player.block=true; setTimeout(()=>player.block=false,500);} });
+function hit(a,d){if(Math.abs(a.x-d.x)>95||d.block||d.crouch)return; d.hp-=10; d.x=Math.max(0,Math.min(930,d.x+(a===player?20:-20))); if(d.hp<=0)finishRound(a===player?'p':'c');}
+let cpuTick=0;
+function cpuAI(){if(!roundActive)return; cpuTick++; if(cpuTick%30!==0)return; const r=Math.random(); if(r<0.45){ if(Math.abs(cpu.x-player.x)<95) hit(cpu,player); else cpu.x=Math.max(0,cpu.x-20);} else if(r<0.7){ cpu.block=true; setTimeout(()=>cpu.block=false,400);} else if(r<0.9){cpu.x=Math.max(0,Math.min(930,cpu.x+(Math.random()<0.5?-20:20)));}}
+function drawF(f){ctx.fillStyle=f.f?'#f4d03f':'#5b3a29';ctx.fillRect(f.x+10,f.y,20,10);ctx.fillStyle='#f2c7a5';ctx.fillRect(f.x+12,f.y+10,16,14);ctx.fillStyle=f.f?'#fff':'#b22222';ctx.fillRect(f.x+8,f.y+24,24,22);ctx.fillStyle='#4169e1';ctx.fillRect(f.x+10,f.y+46,10,18);ctx.fillRect(f.x+22,f.y+46,10,18);if(f.block){ctx.fillStyle='#0f0';ctx.fillRect(f.x+2,f.y+20,6,18);}}
+function render(){ctx.clearRect(0,0,1000,500);ctx.fillStyle='#ddd';ctx.fillRect(0,0,1000,500);ctx.fillStyle='#777';ctx.fillRect(0,400,1000,100);ctx.fillStyle='#0b3d91';ctx.fillRect(20,20,player.hp*2,16);ctx.fillRect(780,20,cpu.hp*2,16);ctx.fillText('Wins: '+Match.pWins,20,60);ctx.fillText('Wins: '+Match.cWins,900,60);ctx.fillText('Score '+Match.pWins+'-'+Match.cWins,450,30); if(msg)ctx.fillText(msg,450,80); drawF(player); drawF(cpu);}
+(function loop(){cpuAI(); if(player)render(); requestAnimationFrame(loop);})(); home();
+</script></body></html>
