@@ -3,7 +3,7 @@ const N=['Tóth Laci','Németh Gabi','Izsó Szilvi','Stefani Balázs','Soós Ist
 const FEMALES=['Németh Gabi','Izsó Szilvi','Boros Timi','Reiter Klári','Radnai Dóri','Schneider Kati','Deák Gréti','Kálmán Juli'];
 const bg=new Image(); bg.src='1268263708.jpg';
 const ui=document.getElementById('ui'),cv=document.getElementById('game'),ctx=cv.getContext('2d');
-let player,cpu,pName,cName,msg='',msgTimer=0,roundOver=false;let weapon=null,weaponTimer=0,spawnTimer=180,weaponPickupMsg='',weaponMsgTimer=0;
+let player,cpu,pName,cName,msg='',msgTimer=0,roundOver=false;let weapon=null,weaponTimer=180,spawnTimer=100,weaponPickupMsg='',weaponMsgTimer=180;
 const Match={round:1,p:0,c:0,reset(){this.round=1;this.p=0;this.c=0;}};
 function home(){Match.reset();cv.style.display='none';ui.innerHTML=`<h1>SHERINA COMBAT</h1><p><b>CÉL</b> A játék két győztes csatáig megy. Aki hamarabb eléri, az dicsőségesen diadalmaskodik.</p><p>← → Mozgás | ↑ Ugrás | ↓ Guggolás | SPACE Ütés | TAB Védekezés</p><p></p><button onclick='playerSelect()'>Induljon a harc!</button>`}
 function playerSelect(){ui.innerHTML='<h2>Válaszd ki a harcosod!</h2><div class=grid>'+N.map(n=>`<button onclick="pickP('${n}')">${n}</button>`).join('')+'</div>'}
